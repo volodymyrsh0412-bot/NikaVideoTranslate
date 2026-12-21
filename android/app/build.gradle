@@ -1,0 +1,83 @@
+plugins {
+    id 'com.android.application'
+}
+
+def vc = (project.findProperty('verCode') ?: '1') as int
+def updRepo = (project.findProperty('updRepo') ?: '') as String
+// Версію NewPipeExtractor можна змінити у файлі npe-version.txt у корені репозиторію (як у Плейстрімі).
+def npeFile = rootProject.file('../npe-version.txt')
+def npeVer = (project.findProperty('npeVer') ?: (npeFile.exists() ? npeFile.text.trim() : 'v0.26.5')) as String
+def media3 = '1.4.1'
+
+android {
+    namespace 'ua.nika.vidtrans'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ua.nika.vidtrans'
+        minSdk 26
+        targetSdk 34
+        versionCode vc
+        versionName "0.${vc}"
+        buildConfigField "String", "UPDATE_REPO", "\"${updRepo}\""
+        buildConfigField "String", "NPE_VERSION", "\"${npeVer}\""
+        multiDexEnabled true
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module',
+                         'META-INF/versions/9/previous-compilation-data.bin', 'mozilla/public-suffix-list.txt']
+        }
+    }
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+// Старі kotlin-stdlib-jdk7/jdk8 (1.6) дублюють класи з kotlin-stdlib 1.8+, де вони вже є.
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.0.4'
+    implementation "com.github.TeamNewPipe:NewPipeExtractor:${npeVer}"
+    implementation "androidx.media3:media3-exoplayer:${media3}"
+    implementation "androidx.media3:media3-exoplayer-dash:${media3}"
+    implementation "androidx.media3:media3-exoplayer-hls:${media3}"
+    implementation "androidx.media3:media3-ui:${media3}"
+    implementation 'androidx.core:core:1.13.1'
+    // Переклад на телефоні (без інтернету) і визначення мови — як у Плейстрімі 52.
+    implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'com.google.mlkit:language-id:17.0.6'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
