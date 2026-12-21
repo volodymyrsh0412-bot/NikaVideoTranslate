@@ -1,0 +1,8 @@
+apk/
+logs/
+error.txt
+nika-vidtrans-log.txt
+.gradle/
+android/.gradle/
+android/app/build/
+android/build/
