@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Вхід в акаунт (cookie) не йде в резервну копію Google. -->
+<full-backup-content>
+    <exclude domain="root" path="app_webview" />
+</full-backup-content>
